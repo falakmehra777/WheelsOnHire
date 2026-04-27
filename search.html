@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Search Cars - WheelsOnHire</title>
+    <link rel="stylesheet" href="css/style.css"/>
+    <style>
+        .search-layout { display:grid; grid-template-columns:260px 1fr; gap:0; min-height:calc(100vh - 57px); }
+        .filter-panel { background:var(--bg-secondary); border-right:0.5px solid var(--border-light); padding:20px; }
+        .filter-section { margin-bottom:24px; }
+        .filter-title { font-size:11px; font-weight:600; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:10px; }
+        .results-area { background:var(--bg-primary); }
+        .results-header { background:var(--bg-secondary); border-bottom:0.5px solid var(--border-light); padding:14px 20px; display:flex; align-items:center; justify-content:space-between; }
+        .car-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; padding:20px; }
+        .car-card { background:var(--bg-card); border:0.5px solid var(--border); border-radius:10px; overflow:hidden; cursor:pointer; transition:border-color 0.2s; }
+        .car-card:hover { border-color:var(--orange-dim); }
+        .car-img { height:100px; background:var(--orange-bg); display:flex; align-items:center; justify-content:center; font-size:40px; }
+        .car-body { padding:12px 14px; }
+        .car-name { font-size:14px; font-weight:600; color:var(--text-primary); margin-bottom:2px; }
+        .car-meta { font-size:12px; color:var(--text-muted); margin-bottom:6px; }
+        .car-dist { font-size:11px; color:var(--orange); margin-bottom:6px; }
+        .car-price { font-size:16px; font-weight:700; color:var(--orange); }
+        .car-price span { font-size:11px; font-weight:400; color:var(--text-muted); }
+        .detect-box { background:var(--orange-bg); border:0.5px dashed var(--orange-dim); border-radius:8px; padding:14px; text-align:center; margin-bottom:16px; cursor:pointer; }
+        .detect-box:hover { border-color:var(--orange); }
+        .chip { display:inline-block; padding:4px 10px; border:0.5px solid var(--border); border-radius:20px; font-size:11px; color:var(--text-muted); cursor:pointer; margin:3px; }
+        .chip.active { border-color:var(--orange); color:var(--orange); background:var(--orange-bg); }
+        .sort-select { background:var(--bg-card); border:0.5px solid var(--border); color:var(--text-primary); border-radius:6px; padding:5px 10px; font-size:12px; }
+        .algo-bar { background:var(--bg-secondary); border-bottom:0.5px solid var(--border-light); padding:8px 20px; font-size:12px; color:var(--orange); display:flex; gap:20px; }
+        .no-results { text-align:center; padding:60px 20px; color:var(--text-muted); }
+    </style>
+</head>
+<body>
+<div class="page-wrapper">
+    <nav class="navbar">
+        <a href="home.html" class="logo">Wheels<span>OnHire</span></a>
+        <ul class="nav-links">
+            <li><a href="search.html">Browse Cars</a></li>
+            <li><a href="booking.html">My Bookings</a></li>
+            <li><a href="help.html">Help</a></li>
+        </ul>
+        <div class="nav-right">
+            <span id="nav-user" style="font-size:13px;color:var(--text-muted);"></span>
+            <a href="login.html" class="btn btn-ghost btn-sm">Logout</a>
+        </div>
+    </nav>
+
+    <div class="search-layout">
+        <!-- FILTER PANEL -->
+        <div class="filter-panel">
+            <div class="detect-box" onclick="document.getElementById('detect-upload').click()">
+                <div style="font-size:24px;margin-bottom:6px;">&#128247;</div>
+                <div style="font-size:13px;font-weight:600;color:var(--orange);margin-bottom:4px;">Vehicle detection</div>
+                <div style="font-size:11px;color:var(--text-muted);">Upload a car photo to auto-identify make and model</div>
+                <input type="file" id="detect-upload" accept="image/*" style="display:none;" onchange="detectVehicle(this)"/>
+            </div>
+            <div id="detect-result" style="display:none;" class="alert alert-orange mb-12"></div>
+
+            <div class="filter-section">
+                <div class="filter-title">Max distance</div>
+                <input type="range" id="dist-filter" min="1" max="50" value="20" style="width:100%;" oninput="document.getElementById('dist-val').textContent=this.value+' km';applyFilters();"/>
+                <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">Up to <span id="dist-val">20 km</span></div>
+            </div>
+
+            <div class="filter-section">
+                <div class="filter-title">Max price per day</div>
+                <input type="range" id="price-filter" min="200" max="5000" step="100" value="5000" style="width:100%;" oninput="document.getElementById('price-val').textContent='INR '+Number(this.value).toLocaleString('en-IN');applyFilters();"/>
+                <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">Up to <span id="price-val">INR 5,000</span></div>
+            </div>
+
+            <div class="filter-section">
+                <div class="filter-title">Condition</div>
+                <span class="chip active" onclick="toggleChip(this,'condition')">All</span>
+                <span class="chip" onclick="toggleChip(this,'condition')">Excellent</span>
+                <span class="chip" onclick="toggleChip(this,'condition')">Good</span>
+                <span class="chip" onclick="toggleChip(this,'condition')">Fair</span>
+            </div>
+
+            <div class="filter-section">
+                <div class="filter-title">Fuel type</div>
+                <span class="chip active" onclick="toggleChip(this,'fuel')">All</span>
+                <span class="chip" onclick="toggleChip(this,'fuel')">Petrol</span>
+                <span class="chip" onclick="toggleChip(this,'fuel')">Diesel</span>
+                <span class="chip" onclick="toggleChip(this,'fuel')">Electric</span>
+            </div>
+
+            <div class="filter-section">
+                <div class="filter-title">Transmission</div>
+                <span class="chip active" onclick="toggleChip(this,'trans')">All</span>
+                <span class="chip" onclick="toggleChip(this,'trans')">Manual</span>
+                <span class="chip" onclick="toggleChip(this,'trans')">Automatic</span>
+            </div>
+
+            <button class="btn btn-outline" style="width:100%;margin-top:8px;" onclick="resetFilters()">Reset filters</button>
+        </div>
+
+        <!-- RESULTS AREA -->
+        <div class="results-area">
+            <div class="algo-bar">
+                <span>&#9654; Dijkstra shortest path active - results sorted by road distance</span>
+                <span id="result-count">Loading...</span>
+            </div>
+            <div class="results-header">
+                <div style="font-size:13px;color:var(--text-secondary);">
+                    <input type="text" id="search-text" placeholder="Search by model or owner name..." style="width:280px;" oninput="applyFilters()"/>
+                </div>
+                <div class="flex-center gap-8">
+                    <span style="font-size:12px;color:var(--text-muted);">Sort by:</span>
+                    <select class="sort-select" id="sort-select" onchange="applyFilters()">
+                        <option value="distance">Distance (nearest first)</option>
+                        <option value="price_asc">Price: Low to High</option>
+                        <option value="price_desc">Price: High to Low</option>
+                        <option value="rating">Highest rated</option>
+                        <option value="year">Newest first</option>
+                    </select>
+                </div>
+            </div>
+            <div class="car-grid" id="car-grid">
+                <div class="no-results" style="grid-column:1/-1;">Loading cars...</div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <span class="footer-text">WheelsOnHire &copy; 2026</span>
+        <div class="footer-links"><a href="help.html">Help</a><a href="#">Terms</a></div>
+    </footer>
+</div>
+
+<script>
+let allCars = [];
+let activeFilters = { condition:'All', fuel:'All', trans:'All' };
+
+// Load user from localStorage
+const user = JSON.parse(localStorage.getItem('woh_user') || '{}');
+if (user.first_name) document.getElementById('nav-user').textContent = 'Hi, ' + user.first_name;
+
+// Fetch cars from backend
+function loadCars() {
+    fetch('/api/cars')
+        .then(r => r.json())
+        .then(data => {
+            allCars = data.cars || [];
+            applyFilters();
+        })
+        .catch(() => {
+            // Demo data when backend not running
+            allCars = [
+                { id:1, model:'Maruti Swift 2022', fuel:'Petrol', transmission:'Manual', condition:'Excellent', price:800,  distance:1.2, rating:4.8, owner:'Rajesh Negi',   year:2022 },
+                { id:2, model:'Honda City 2021',   fuel:'Petrol', transmission:'Automatic', condition:'Good',      price:1200, distance:2.4, rating:4.5, owner:'Sunita Rawat', year:2021 },
+                { id:3, model:'Hyundai i20 2020',  fuel:'Diesel', transmission:'Manual',    condition:'Good',      price:700,  distance:3.1, rating:4.3, owner:'Deepak Bisht', year:2020 },
+                { id:4, model:'Toyota Innova 2023',fuel:'Diesel', transmission:'Manual',    condition:'Excellent', price:2200, distance:4.5, rating:4.9, owner:'Pooja Mehta',  year:2023 },
+                { id:5, model:'Tata Nexon EV 2023',fuel:'Electric',transmission:'Automatic',condition:'Excellent', price:1800, distance:5.2, rating:4.7, owner:'Vikram Singh', year:2023 },
+                { id:6, model:'Maruti Baleno 2021',fuel:'Petrol', transmission:'Automatic', condition:'Fair',      price:650,  distance:6.0, rating:4.1, owner:'Neha Joshi',   year:2021 },
+            ];
+            applyFilters();
+        });
+}
+
+function conditionBadge(c) {
+    const map = { Excellent:'badge-success', Good:'badge-success', Fair:'badge-warning' };
+    return `<span class="badge ${map[c]||'badge-warning'}">${c}</span>`;
+}
+
+function applyFilters() {
+    const maxDist  = parseFloat(document.getElementById('dist-filter').value);
+    const maxPrice = parseFloat(document.getElementById('price-filter').value);
+    const search   = document.getElementById('search-text').value.toLowerCase();
+    const sort     = document.getElementById('sort-select').value;
+
+    let cars = allCars.filter(c =>
+        c.distance <= maxDist &&
+        c.price <= maxPrice &&
+        (activeFilters.condition === 'All' || c.condition === activeFilters.condition) &&
+        (activeFilters.fuel === 'All' || c.fuel === activeFilters.fuel) &&
+        (activeFilters.trans === 'All' || c.transmission === activeFilters.trans) &&
+        (search === '' || c.model.toLowerCase().includes(search) || c.owner.toLowerCase().includes(search))
+    );
+
+    // Sorting algorithms
+    if (sort === 'distance')   cars.sort((a,b) => a.distance - b.distance);  // already Dijkstra-ordered
+    if (sort === 'price_asc')  cars.sort((a,b) => a.price - b.price);
+    if (sort === 'price_desc') cars.sort((a,b) => b.price - a.price);
+    if (sort === 'rating')     cars.sort((a,b) => b.rating - a.rating);
+    if (sort === 'year')       cars.sort((a,b) => b.year - a.year);
+
+    document.getElementById('result-count').textContent = cars.length + ' cars found';
+
+    const grid = document.getElementById('car-grid');
+    if (cars.length === 0) {
+        grid.innerHTML = '<div class="no-results" style="grid-column:1/-1;"><div style="font-size:32px;margin-bottom:12px;">&#128664;</div><div>No cars match your filters.<br/>Try adjusting distance or price range.</div></div>';
+        return;
+    }
+
+    grid.innerHTML = cars.map(c => `
+        <div class="car-card" onclick="window.location.href='booking.html?id=${c.id}'">
+            <div class="car-img">&#128664;</div>
+            <div class="car-body">
+                <div class="car-name">${c.model}</div>
+                <div class="car-meta">${c.fuel} &middot; ${c.transmission} &middot; ${c.year}</div>
+                <div class="car-dist">&#9673; ${c.distance} km away &middot; Owner: ${c.owner}</div>
+                <div style="margin-bottom:6px;">${conditionBadge(c.condition)} <span class="stars" style="font-size:11px;">${'&#9733;'.repeat(Math.round(c.rating))}</span> <span style="font-size:11px;color:var(--text-muted);">${c.rating}</span></div>
+                <div class="car-price">INR ${c.price.toLocaleString('en-IN')} <span>/ day</span></div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function toggleChip(chip, group) {
+    chip.closest('.filter-section').querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    activeFilters[group] = chip.textContent.trim();
+    applyFilters();
+}
+
+function resetFilters() {
+    document.getElementById('dist-filter').value  = 20;
+    document.getElementById('price-filter').value = 5000;
+    document.getElementById('dist-val').textContent  = '20 km';
+    document.getElementById('price-val').textContent = 'INR 5,000';
+    document.getElementById('search-text').value = '';
+    document.getElementById('sort-select').value = 'distance';
+    activeFilters = { condition:'All', fuel:'All', trans:'All' };
+    document.querySelectorAll('.chip').forEach(c => {
+        c.classList.toggle('active', c.textContent.trim() === 'All');
+    });
+    applyFilters();
+}
+
+function detectVehicle(input) {
+    if (!input.files[0]) return;
+    const resultEl = document.getElementById('detect-result');
+    resultEl.style.display = 'block';
+    resultEl.textContent = 'Detecting vehicle...';
+    // Send image to backend vehicle detection endpoint
+    const fd = new FormData();
+    fd.append('image', input.files[0]);
+    fetch('/api/detect-vehicle', { method:'POST', body:fd })
+        .then(r => r.json())
+        .then(data => {
+            resultEl.textContent = 'Detected: ' + data.model + '. Filtering results...';
+            document.getElementById('search-text').value = data.model;
+            applyFilters();
+        })
+        .catch(() => {
+            resultEl.textContent = 'Detection requires backend. Using filename as hint: ' + input.files[0].name;
+        });
+}
+
+loadCars();
+</script>
+</body>
+</html>

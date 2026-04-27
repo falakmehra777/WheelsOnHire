@@ -1,0 +1,10 @@
+# WheelsOnHire Cars Data File
+# Format: id|model|owner_id|owner_name|year|fuel|transmission|condition|price|location|lat|lon|status|description|registration
+1|Maruti Swift 2022|2|Rajesh Negi|2022|Petrol|Manual|Excellent|800|Rajpur Road|30.3280|78.0603|active|Well maintained. AC works perfectly. No scratches.|UK07AA1234
+2|Honda City 2021|3|Sunita Rawat|2021|Petrol|Automatic|Good|1200|Vasant Vihar|30.3380|78.0710|active|Comfortable family sedan. Full insurance.|UK07BB5678
+3|Hyundai i20 2020|2|Rajesh Negi|2020|Diesel|Manual|Good|700|Sahastradhara|30.3780|78.0730|active|Good fuel efficiency. Ideal for city use.|UK07CC9012
+4|Toyota Innova 2023|3|Sunita Rawat|2023|Diesel|Manual|Excellent|2200|Clock Tower|30.3165|78.0322|active|7-seater. Perfect for outstation trips.|UK07DD3456
+5|Tata Nexon EV 2023|2|Rajesh Negi|2023|Electric|Automatic|Excellent|1800|IT Park|30.3290|78.0820|active|Zero emissions. Fast charging. Range 300km.|UK07EE7890
+6|Maruti Baleno 2021|3|Sunita Rawat|2021|Petrol|Automatic|Fair|650|Paltan Bazaar|30.3200|78.0400|active|Budget friendly option. Small dents on rear.|UK07FF2345
+7|Kia|1|Owner|2024|Petrol|Manual|Excellent|1000|Indore|30.3165|78.0322|pending||MP 04 cd 2108
+8|Kia|1|Owner|2024|Petrol|Manual|Excellent|1000|Indore|30.3165|78.0322|pending||MP 04 cd 2108

@@ -1,0 +1,10 @@
+# WheelsOnHire Users Data File
+# Format: id|first_name|last_name|email|phone|password_hash|role|govt_id_type|govt_id_num|status|joined_date
+# DO NOT edit manually - managed by backend
+1|Admin|User|admin@wheelsonhire.in|+91 135 0000001|2090220521|admin|||active|2026-01-01
+2|Rajesh|Negi|rajesh@email.com|+91 9988776655|2090220521|owner|Aadhaar Card|XXXX-XXXX-1234|pending_verification|2026-04-01
+3|Sunita|Rawat|sunita@email.com|+91 9876543210|2090220521|owner|PAN Card|ABCDE1234F|verified|2026-03-15
+4|Aman|Kumar|aman@email.com|+91 9123456789|2090220521|renter|||active|2026-04-10
+5|Priya|Sharma|priya@email.com|+91 9234567890|2090220521|renter|||active|2026-04-12
+6|Apeksha|Parmar|apekshaparmar@gmail.com|7898754721|2059896760|renter|||active|2026-04-25
+7|Apeksha|Parmar|apeksha@gmail.com|7898754721|2059896760|owner|Aadhaar Card|123456789|pending_verification|2026-04-25

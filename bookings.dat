@@ -1,0 +1,4 @@
+# WheelsOnHire Bookings Data File
+# Format: id|car_id|car_model|renter_name|renter_email|renter_phone|license_number|pickup_date|return_date|pickup_address|rental_cost|service_fee|deposit|total|status|booked_date
+1|1|Maruti Swift 2022|Aman Kumar|aman@email.com|+91 9123456789|UK05-20180012345|2026-04-25|2026-04-28|12 Rajpur Road Dehradun|2400|120|2000|4520|confirmed|2026-04-20
+2|2|Honda City 2021|Priya Sharma|priya@email.com|+91 9234567890|UK05-20190067890|2026-04-26|2026-04-29|7 Vasant Vihar Dehradun|3600|180|2000|5780|confirmed|2026-04-21

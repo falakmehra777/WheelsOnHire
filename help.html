@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Help - WheelsOnHire</title>
+    <link rel="stylesheet" href="css/style.css"/>
+    <style>
+        .help-hero { background:var(--bg-secondary); border-bottom:0.5px solid var(--border-light); padding:36px 32px; text-align:center; }
+        .help-search { max-width:500px; margin:0 auto; position:relative; }
+        .help-search input { padding-left:36px; }
+        .help-search::before { content:'&#128269;'; position:absolute; left:12px; top:50%; transform:translateY(-50%); font-size:14px; z-index:1; }
+        .help-layout { display:grid; grid-template-columns:220px 1fr 340px; gap:24px; padding:24px 32px; max-width:1200px; margin:0 auto; }
+        .help-nav { position:sticky; top:80px; }
+        .help-nav-item { padding:8px 12px; font-size:13px; color:var(--text-muted); cursor:pointer; border-radius:6px; margin-bottom:4px; border-left:2px solid transparent; }
+        .help-nav-item:hover, .help-nav-item.active { color:var(--orange); background:var(--orange-bg); border-left-color:var(--orange); }
+        .help-section { margin-bottom:32px; }
+        .help-section h2 { font-size:18px; font-weight:600; margin-bottom:16px; color:var(--text-primary); }
+        .faq-item { background:var(--bg-card); border:0.5px solid var(--border); border-radius:8px; margin-bottom:8px; overflow:hidden; }
+        .faq-q { padding:14px 16px; font-size:14px; font-weight:500; cursor:pointer; display:flex; justify-content:space-between; align-items:center; color:var(--text-primary); }
+        .faq-q:hover { color:var(--orange); }
+        .faq-toggle { font-size:16px; color:var(--text-muted); transition:transform 0.2s; }
+        .faq-toggle.open { transform:rotate(45deg); color:var(--orange); }
+        .faq-a { padding:0 16px; font-size:13px; color:var(--text-secondary); max-height:0; overflow:hidden; transition:max-height 0.3s, padding 0.3s; line-height:1.7; }
+        .faq-a.open { max-height:200px; padding:0 16px 14px; }
+        .contact-box { background:var(--bg-card); border:0.5px solid var(--border); border-radius:10px; padding:20px; position:sticky; top:80px; }
+        .contact-box h3 { font-size:15px; font-weight:600; margin-bottom:14px; }
+        .contact-method { display:flex; align-items:center; gap:10px; padding:10px 12px; background:var(--bg-input); border-radius:7px; margin-bottom:8px; font-size:13px; color:var(--text-secondary); }
+    </style>
+</head>
+<body>
+<div class="page-wrapper">
+    <nav class="navbar">
+        <a href="home.html" class="logo">Wheels<span>OnHire</span></a>
+        <ul class="nav-links">
+            <li><a href="home.html">Home</a></li>
+            <li><a href="search.html">Browse Cars</a></li>
+            <li><a href="help.html">Help</a></li>
+        </ul>
+        <div class="nav-right">
+            <a href="login.html" class="btn btn-outline btn-sm">Login</a>
+        </div>
+    </nav>
+
+    <div class="help-hero">
+        <h1 style="font-size:28px;font-weight:700;margin-bottom:8px;">How can we help?</h1>
+        <p style="color:var(--text-muted);margin-bottom:20px;">Search for answers or browse topics below</p>
+        <div class="help-search">
+            <input type="text" id="faq-search" placeholder="Search help topics..." oninput="filterFAQ(this.value)"/>
+        </div>
+    </div>
+
+    <div class="help-layout">
+        <!-- LEFT NAV -->
+        <div class="help-nav">
+            <div class="help-nav-item active" onclick="scrollTo('#renters')">For renters</div>
+            <div class="help-nav-item" onclick="scrollTo('#owners')">For car owners</div>
+            <div class="help-nav-item" onclick="scrollTo('#payment')">Payment and refunds</div>
+            <div class="help-nav-item" onclick="scrollTo('#booking')">Booking and returns</div>
+            <div class="help-nav-item" onclick="scrollTo('#algo')">How our algorithms work</div>
+        </div>
+
+        <!-- FAQ CONTENT -->
+        <div>
+            <div class="help-section" id="renters">
+                <h2>For renters</h2>
+                <div id="renter-faqs">
+                    <div class="faq-item"><div class="faq-q" onclick="toggleFAQ(this)">How do I book a car?<span class="faq-toggle">+</span></div><div class="faq-a">Log in as a Renter, go to Browse Cars, use the filters to find the right car, and click on any car to proceed to the booking page. Fill in your dates, upload your driving license, and confirm the full payment to complete your booking.</div></div>
+                    <div class="faq-item"><div class="faq-q" onclick="toggleFAQ(this)">What documents do I need?<span class="faq-toggle">+</span></div><div class="faq-a">You need a valid Indian driving license (both front and back). Upload clear photos during booking. Your license number will be verified. No additional documents are required for renters.</div></div>
+                    <div class="faq-item"><div class="faq-q" onclick="toggleFAQ(this)">Can I cancel a booking?<span class="faq-toggle">+</span></div><div class="faq-a">Yes. Cancellations made more than 24 hours before pickup receive a partial refund (rental cost minus 10% fee). Cancellations within 24 hours of pickup are non-refundable. The refundable deposit is always returned within 48 hours of vehicle return.</div></div>
+                    <div class="faq-item"><div class="faq-q" onclick="toggleFAQ(this)">How is the distance to my car calculated?<span class="faq-toggle">+</span></div><div class="faq-a">We use Dijkstra's shortest-path algorithm on the road network of Dehradun. The distance shown is the actual shortest road distance from your entered location to the car owner's location, not a straight-line distance.</div></div>
+                    <div class="faq-item"><div class="faq-q" onclick="toggleFAQ(this)">What if the car is different from the listing?<span class="faq-toggle">+</span></div><div class="faq-a">Contact us immediately via the Help page. We will initiate an investigation and, if the listing is misrepresented, issue a full refund and take action against the owner.</div></div>
+                </div>
+            </div>
+
+            <div class="help-section" id="owners">
+                <h2>For car owners</h2>
+                <div class="faq-item"><div class="faq-q" onclick="toggleFAQ(this)">How do I list my car?<span class="faq-toggle">+</span></div><div class="faq-a">Sign up as a Car Owner, complete government ID verification in the Owner dashboard, then go to Add a Car and fill in your car's details. Admin will review and approve your listing within 24 hours.</div></div>
+                <div class="faq-item"><div class="faq-q" onclick="toggleFAQ(this)">What government IDs are accepted?<span class="faq-toggle">+</span></div><div class="faq-a">Aadhaar Card, PAN Card, Voter ID, and Passport are all accepted. The name on the ID must match your account name. Admin approves IDs within 24 hours of submission.</div></div>
+                <div class="faq-item"><div class="faq-q" onclick="toggleFAQ(this)">How do I manage bookings for my car?<span class="faq-toggle">+</span></div><div class="faq-a">All incoming booking requests appear in your Owner dashboard under Booking Requests. You can accept or reject each request. Once accepted, the system locks the slot using our greedy scheduling algorithm so no double bookings occur.</div></div>
+                <div class="faq-item"><div class="faq-q" onclick="toggleFAQ(this)">When do I receive payment?<span class="faq-toggle">+</span></div><div class="faq-a">Payments are transferred to your registered bank account within 2 business days after the rental period ends and the return is confirmed. The platform retains a 5% service fee.</div></div>
+                <div class="faq-item"><div class="faq-q" onclick="toggleFAQ(this)">What if a renter damages my car?<span class="faq-toggle">+</span></div><div class="faq-a">Document any damage with photos at return time. Submit a damage claim through the dashboard. The renter's deposit will be held pending review. We will mediate and, if damage is confirmed, the deposit is transferred to you.</div></div>
+            </div>
+
+            <div class="help-section" id="payment">
+                <h2>Payment and refunds</h2>
+                <div class="faq-item"><div class="faq-q" onclick="toggleFAQ(this)">Why is full payment required upfront?<span class="faq-toggle">+</span></div><div class="faq-a">Full payment protects both the owner and the renter. It confirms the booking securely and ensures the car is reserved for you. The refundable deposit guarantees responsible use of the vehicle.</div></div>
+                <div class="faq-item"><div class="faq-q" onclick="toggleFAQ(this)">When is the deposit refunded?<span class="faq-toggle">+</span></div><div class="faq-a">The INR 2,000 deposit is refunded within 48 hours after the car is returned and the owner confirms no damage. The refund goes to the same payment method used during booking.</div></div>
+                <div class="faq-item"><div class="faq-q" onclick="toggleFAQ(this)">Are there late return charges?<span class="faq-toggle">+</span></div><div class="faq-a">Yes. Returns beyond the agreed time incur a penalty of INR 200 per hour. This is automatically deducted from the deposit. If the late fee exceeds the deposit, the remaining amount is charged separately.</div></div>
+            </div>
+
+            <div class="help-section" id="booking">
+                <h2>Booking and returns</h2>
+                <div class="faq-item"><div class="faq-q" onclick="toggleFAQ(this)">How does the return management work?<span class="faq-toggle">+</span></div><div class="faq-a">When you confirm a booking, our greedy scheduling engine automatically allocates a return slot for the car. Both you and the owner are notified of the agreed return time. The slot is locked so the owner can plan their next booking accordingly.</div></div>
+                <div class="faq-item"><div class="faq-q" onclick="toggleFAQ(this)">Can I extend my booking?<span class="faq-toggle">+</span></div><div class="faq-a">Yes, if the car is available for the extended period. Contact the owner through the dashboard to request an extension. Additional payment for the extended days will be required.</div></div>
+            </div>
+
+            <div class="help-section" id="algo">
+                <h2>How our algorithms work</h2>
+                <div class="faq-item"><div class="faq-q" onclick="toggleFAQ(this)">What is Dijkstra's algorithm and why do we use it?<span class="faq-toggle">+</span></div><div class="faq-a">Dijkstra's algorithm finds the shortest road path between two locations. We use it to calculate the exact road distance from your location to each car owner in Dehradun, so the distance shown is always the real driving distance, not a straight-line estimate.</div></div>
+                <div class="faq-item"><div class="faq-q" onclick="toggleFAQ(this)">What is greedy scheduling?<span class="faq-toggle">+</span></div><div class="faq-a">Greedy interval scheduling is an algorithm that selects the maximum number of non-overlapping booking slots. We use it to optimise car availability, prevent double bookings, and automatically assign return slots so car owners can plan their schedule efficiently.</div></div>
+                <div class="faq-item"><div class="faq-q" onclick="toggleFAQ(this)">How does vehicle detection work?<span class="faq-toggle">+</span></div><div class="faq-a">On the search page, you can upload a photo of a car. Our backend processes the image and attempts to identify the make and model using feature-based pattern matching. The detected model is used to filter search results automatically.</div></div>
+            </div>
+        </div>
+
+        <!-- CONTACT BOX -->
+        <div>
+            <div class="contact-box">
+                <h3>Contact support</h3>
+                <div class="contact-method">&#128222; +91 135 000 0000</div>
+                <div class="contact-method">&#128140; support@wheelsonhire.in</div>
+                <div class="contact-method">&#128337; Mon-Sat, 9am - 7pm IST</div>
+                <hr class="divider"/>
+                <div id="contact-success" class="alert alert-success" style="display:none;"></div>
+                <div class="form-group"><label>Your email</label><input type="email" id="contact-email" placeholder="you@email.com"/></div>
+                <div class="form-group"><label>Subject</label><input type="text" id="contact-subject" placeholder="Brief description of your issue"/></div>
+                <div class="form-group"><label>Message</label><textarea id="contact-msg" placeholder="Describe your issue in detail..."></textarea></div>
+                <button class="btn btn-primary" style="width:100%;" onclick="sendMessage()">Send message</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <span class="footer-text">WheelsOnHire &copy; 2026 - Dehradun, Uttarakhand</span>
+        <div class="footer-links"><a href="home.html">Home</a><a href="#">Terms</a><a href="#">Privacy</a></div>
+    </footer>
+</div>
+
+<script>
+function toggleFAQ(el) {
+    const ans = el.nextElementSibling;
+    const tog = el.querySelector('.faq-toggle');
+    const isOpen = ans.classList.contains('open');
+    document.querySelectorAll('.faq-a.open').forEach(a => { a.classList.remove('open'); a.previousElementSibling.querySelector('.faq-toggle').classList.remove('open'); });
+    if (!isOpen) { ans.classList.add('open'); tog.classList.add('open'); }
+}
+
+function filterFAQ(q) {
+    const lq = q.toLowerCase();
+    document.querySelectorAll('.faq-item').forEach(item => {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(lq) ? '' : 'none';
+    });
+}
+
+function sendMessage() {
+    const email = document.getElementById('contact-email').value.trim();
+    const subject = document.getElementById('contact-subject').value.trim();
+    const msg = document.getElementById('contact-msg').value.trim();
+    if (!email || !subject || !msg) { alert('Please fill in all fields.'); return; }
+    fetch('/api/support', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({email,subject,message:msg}) })
+        .then(r=>r.json()).then(d=>{ document.getElementById('contact-success').textContent='Message sent! We will get back to you within 24 hours.'; document.getElementById('contact-success').style.display='block'; })
+        .catch(()=>{ document.getElementById('contact-success').textContent='Message sent (demo mode)! We will get back to you within 24 hours.'; document.getElementById('contact-success').style.display='block'; });
+}
+
+function scrollTo(id) { document.querySelector(id)?.scrollIntoView({behavior:'smooth'}); }
+</script>
+</body>
+</html>

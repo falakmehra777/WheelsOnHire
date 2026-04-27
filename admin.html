@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Admin Panel - WheelsOnHire</title>
+    <link rel="stylesheet" href="css/style.css"/>
+    <style>
+        .admin-layout { display:grid; grid-template-columns:220px 1fr; min-height:calc(100vh - 57px); }
+        .sidebar { background:var(--bg-primary); border-right:0.5px solid var(--border-light); padding:16px 0; }
+        .sidebar-section { font-size:10px; font-weight:600; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.06em; padding:0 16px; margin:16px 0 8px; }
+        .sidebar-item { padding:10px 16px; font-size:13px; color:var(--text-secondary); cursor:pointer; display:flex; align-items:center; gap:10px; border-left:2px solid transparent; transition:all 0.15s; }
+        .sidebar-item:hover { color:var(--text-primary); background:var(--bg-card); }
+        .sidebar-item.active { color:var(--orange); background:var(--orange-bg); border-left-color:var(--orange); }
+        .admin-main { background:var(--bg-secondary); padding:24px; overflow-y:auto; }
+        .panel { display:none; }
+        .panel.active { display:block; }
+        .stat-cards { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:24px; }
+        .stat-card { background:var(--bg-card); border:0.5px solid var(--border); border-radius:10px; padding:16px; }
+        .stat-card .num { font-size:24px; font-weight:700; color:var(--orange); }
+        .stat-card .lbl { font-size:12px; color:var(--text-muted); margin-top:4px; }
+        .data-table { background:var(--bg-card); border:0.5px solid var(--border); border-radius:10px; overflow:hidden; }
+        .table-header { padding:14px 16px; border-bottom:0.5px solid var(--border-light); display:flex; align-items:center; justify-content:space-between; }
+        .table-header h3 { font-size:14px; font-weight:600; }
+        .action-btn { font-size:11px; padding:4px 10px; border-radius:5px; cursor:pointer; border:0.5px solid; font-family:inherit; }
+        .action-verify { color:var(--orange); border-color:var(--orange-dim); background:var(--orange-bg); }
+        .action-reject { color:var(--danger); border-color:#7A2020; background:var(--danger-bg); }
+        .action-view   { color:var(--text-secondary); border-color:var(--border); background:var(--bg-input); }
+        .car-listing-form { background:var(--bg-card); border:0.5px solid var(--border); border-radius:10px; padding:20px; }
+    </style>
+</head>
+<body>
+<div class="page-wrapper">
+    <nav class="navbar">
+        <a href="home.html" class="logo">Wheels<span>OnHire</span></a>
+        <div class="nav-right">
+            <span id="admin-label" style="font-size:13px;color:var(--text-muted);margin-right:8px;"></span>
+            <a href="login.html" class="btn btn-danger btn-sm">Logout</a>
+        </div>
+    </nav>
+
+    <div class="admin-layout">
+        <!-- SIDEBAR -->
+        <div class="sidebar">
+            <div class="sidebar-section">Overview</div>
+            <div class="sidebar-item active" onclick="showPanel('dashboard',this)">&#9632; Dashboard</div>
+
+            <div class="sidebar-section">Admin tools</div>
+            <div class="sidebar-item" onclick="showPanel('owner-approvals',this)">&#128275; Owner approvals</div>
+            <div class="sidebar-item" onclick="showPanel('car-listings',this)">&#128664; Car listings</div>
+            <div class="sidebar-item" onclick="showPanel('all-bookings',this)">&#128197; All bookings</div>
+            <div class="sidebar-item" onclick="showPanel('users',this)">&#128100; Users</div>
+
+            <div class="sidebar-section">Owner tools</div>
+            <div class="sidebar-item" onclick="showPanel('my-cars',this)">&#128664; My cars</div>
+            <div class="sidebar-item" onclick="showPanel('add-car',this)">&#43; Add a car</div>
+            <div class="sidebar-item" onclick="showPanel('my-bookings',this)">&#128197; Booking requests</div>
+        </div>
+
+        <!-- MAIN CONTENT -->
+        <div class="admin-main">
+
+            <!-- DASHBOARD -->
+            <div class="panel active" id="panel-dashboard">
+                <div class="section-header"><h1>Dashboard</h1><p>Platform overview</p></div>
+                <div class="stat-cards">
+                    <div class="stat-card"><div class="num" id="stat-users">-</div><div class="lbl">Total users</div></div>
+                    <div class="stat-card"><div class="num" id="stat-cars">-</div><div class="lbl">Cars listed</div></div>
+                    <div class="stat-card"><div class="num" id="stat-bookings">-</div><div class="lbl">Active bookings</div></div>
+                    <div class="stat-card"><div class="num" id="stat-pending">-</div><div class="lbl">Pending approvals</div></div>
+                </div>
+                <div class="data-table">
+                    <div class="table-header"><h3>Recent activity</h3></div>
+                    <div id="recent-activity" style="padding:16px;font-size:13px;color:var(--text-muted);">Loading...</div>
+                </div>
+            </div>
+
+            <!-- OWNER APPROVALS -->
+            <div class="panel" id="panel-owner-approvals">
+                <div class="section-header"><h1>Owner approvals</h1><p>Review and verify car owner government ID submissions</p></div>
+                <div class="data-table">
+                    <div class="table-header">
+                        <h3>Pending verifications</h3>
+                        <input type="text" placeholder="Search owners..." style="width:200px;" oninput="filterOwners(this.value)"/>
+                    </div>
+                    <div style="overflow-x:auto;">
+                        <table>
+                            <thead><tr><th>Owner name</th><th>Email</th><th>Govt ID type</th><th>ID number</th><th>Cars</th><th>Status</th><th>Actions</th></tr></thead>
+                            <tbody id="owners-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CAR LISTINGS -->
+            <div class="panel" id="panel-car-listings">
+                <div class="section-header"><h1>Car listings</h1><p>All cars listed on the platform</p></div>
+                <div class="data-table">
+                    <div class="table-header"><h3>All cars</h3></div>
+                    <div style="overflow-x:auto;">
+                        <table>
+                            <thead><tr><th>Model</th><th>Owner</th><th>Year</th><th>Fuel</th><th>Price/day</th><th>Condition</th><th>Status</th><th>Actions</th></tr></thead>
+                            <tbody id="cars-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ALL BOOKINGS -->
+            <div class="panel" id="panel-all-bookings">
+                <div class="section-header"><h1>All bookings</h1><p>Every booking on the platform</p></div>
+                <div class="data-table">
+                    <div class="table-header"><h3>Bookings</h3></div>
+                    <div style="overflow-x:auto;">
+                        <table>
+                            <thead><tr><th>Booking ID</th><th>Renter</th><th>Car</th><th>Pickup</th><th>Return</th><th>Total</th><th>Status</th></tr></thead>
+                            <tbody id="bookings-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- USERS -->
+            <div class="panel" id="panel-users">
+                <div class="section-header"><h1>Users</h1><p>All registered users</p></div>
+                <div class="data-table">
+                    <div class="table-header"><h3>Users</h3><input type="text" placeholder="Search..." style="width:200px;" oninput="filterUsers(this.value)"/></div>
+                    <div style="overflow-x:auto;">
+                        <table>
+                            <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Phone</th><th>Joined</th><th>Actions</th></tr></thead>
+                            <tbody id="users-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MY CARS (Owner) -->
+            <div class="panel" id="panel-my-cars">
+                <div class="section-header"><h1>My cars</h1><p>Cars you have listed on WheelsOnHire</p></div>
+                <div class="data-table">
+                    <div class="table-header"><h3>Listed cars</h3><a href="#" onclick="showPanel('add-car',document.querySelectorAll('.sidebar-item')[6])" class="btn btn-primary btn-sm">+ Add car</a></div>
+                    <div style="overflow-x:auto;">
+                        <table>
+                            <thead><tr><th>Model</th><th>Year</th><th>Price/day</th><th>Condition</th><th>Status</th><th>Actions</th></tr></thead>
+                            <tbody id="my-cars-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ADD CAR (Owner) -->
+            <div class="panel" id="panel-add-car">
+                <div class="section-header"><h1>List a new car</h1><p>Add your car to WheelsOnHire. Admin verification required before it goes live.</p></div>
+                <div class="car-listing-form">
+                    <div id="addcar-alert" class="alert alert-danger" style="display:none;"></div>
+                    <div id="addcar-success" class="alert alert-success" style="display:none;"></div>
+                    <div class="grid-2" style="gap:14px;">
+                        <div class="form-group"><label>Car make and model</label><input type="text" id="car-model" placeholder="e.g. Maruti Swift"/></div>
+                        <div class="form-group"><label>Year of manufacture</label><input type="number" id="car-year" placeholder="2022" min="2000" max="2026"/></div>
+                        <div class="form-group"><label>Fuel type</label><select id="car-fuel"><option>Petrol</option><option>Diesel</option><option>Electric</option><option>CNG</option></select></div>
+                        <div class="form-group"><label>Transmission</label><select id="car-trans"><option>Manual</option><option>Automatic</option></select></div>
+                        <div class="form-group"><label>Condition</label><select id="car-cond"><option>Excellent</option><option>Good</option><option>Fair</option></select></div>
+                        <div class="form-group"><label>Price per day (INR)</label><input type="number" id="car-price" placeholder="800" min="100"/></div>
+                        <div class="form-group"><label>Registration number</label><input type="text" id="car-reg" placeholder="UK07 AA 1234"/></div>
+                        <div class="form-group"><label>Location (Dehradun area)</label><input type="text" id="car-location" placeholder="e.g. Rajpur Road"/></div>
+                    </div>
+                    <div class="form-group"><label>Description</label><textarea id="car-desc" placeholder="Describe your car, features, any rules for renters..."></textarea></div>
+                    <button class="btn btn-primary" onclick="addCar()">Submit for approval</button>
+                </div>
+            </div>
+
+            <!-- MY BOOKINGS (Owner) -->
+            <div class="panel" id="panel-my-bookings">
+                <div class="section-header"><h1>Booking requests</h1><p>Incoming rental requests for your cars</p></div>
+                <div class="data-table">
+                    <div class="table-header"><h3>Requests</h3></div>
+                    <div style="overflow-x:auto;">
+                        <table>
+                            <thead><tr><th>Booking ID</th><th>Renter</th><th>Car</th><th>Dates</th><th>Total</th><th>License</th><th>Actions</th></tr></thead>
+                            <tbody id="owner-bookings-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+const user = JSON.parse(localStorage.getItem('woh_user') || '{}');
+document.getElementById('admin-label').textContent = user.role === 'admin' ? 'Admin: ' + (user.email||'') : 'Owner: ' + (user.first_name||'') + ' ' + (user.last_name||'');
+
+function showPanel(id, el) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.sidebar-item').forEach(s => s.classList.remove('active'));
+    document.getElementById('panel-' + id).classList.add('active');
+    if (el) el.classList.add('active');
+    loadPanelData(id);
+}
+
+function loadPanelData(id) {
+    if (id === 'dashboard') loadDashboard();
+    else if (id === 'owner-approvals') loadOwners();
+    else if (id === 'car-listings') loadAllCars();
+    else if (id === 'all-bookings') loadAllBookings();
+    else if (id === 'users') loadUsers();
+    else if (id === 'my-cars') loadMyCars();
+    else if (id === 'my-bookings') loadOwnerBookings();
+}
+
+let ownersData=[], usersData=[];
+
+function loadDashboard() {
+    fetch('/api/admin/stats').then(r=>r.json()).then(d=>{
+        document.getElementById('stat-users').textContent    = d.users;
+        document.getElementById('stat-cars').textContent     = d.cars;
+        document.getElementById('stat-bookings').textContent = d.bookings;
+        document.getElementById('stat-pending').textContent  = d.pending;
+        document.getElementById('recent-activity').textContent = d.recent || 'No recent activity.';
+    }).catch(()=>{
+        document.getElementById('stat-users').textContent='124';
+        document.getElementById('stat-cars').textContent='42';
+        document.getElementById('stat-bookings').textContent='18';
+        document.getElementById('stat-pending').textContent='5';
+        document.getElementById('recent-activity').innerHTML='<div style="margin-bottom:8px;">New owner registration: Rajesh Negi - pending verification</div><div style="margin-bottom:8px;">Booking #B201 confirmed: Maruti Swift 2022 - Aman Kumar</div><div>New car listed: Honda City 2021 - pending admin approval</div>';
+    });
+}
+
+function loadOwners() {
+    fetch('/api/admin/owners').then(r=>r.json()).then(d=>{ownersData=d.owners||[];renderOwners(ownersData);}).catch(()=>{
+        ownersData=[
+            {id:1,name:'Rajesh Negi',email:'rajesh@email.com',govt_id_type:'Aadhaar Card',govt_id_num:'XXXX-XXXX-1234',cars:2,status:'Pending'},
+            {id:2,name:'Sunita Rawat',email:'sunita@email.com',govt_id_type:'PAN Card',govt_id_num:'ABCDE1234F',cars:1,status:'Verified'},
+            {id:3,name:'Deepak Bisht',email:'deepak@email.com',govt_id_type:'Voter ID',govt_id_num:'ABC1234567',cars:3,status:'Rejected'},
+        ];
+        renderOwners(ownersData);
+    });
+}
+
+function renderOwners(owners) {
+    const tbody = document.getElementById('owners-tbody');
+    tbody.innerHTML = owners.map(o => `
+        <tr>
+            <td>${o.name}</td><td>${o.email}</td><td>${o.govt_id_type}</td><td style="font-family:monospace;">${o.govt_id_num}</td><td>${o.cars}</td>
+            <td><span class="dot ${o.status==='Verified'?'dot-green':o.status==='Pending'?'dot-orange':'dot-red'}"></span>${o.status}</td>
+            <td>
+                <button class="action-btn action-verify" onclick="updateOwner(${o.id},'Verified')">Verify</button>
+                <button class="action-btn action-reject" onclick="updateOwner(${o.id},'Rejected')" style="margin-left:4px;">Reject</button>
+            </td>
+        </tr>
+    `).join('');
+}
+
+function filterOwners(q) { renderOwners(ownersData.filter(o => o.name.toLowerCase().includes(q.toLowerCase()) || o.email.toLowerCase().includes(q.toLowerCase()))); }
+
+function updateOwner(id, status) {
+    fetch('/api/admin/owners/' + id, {method:'PATCH', headers:{'Content-Type':'application/json'}, body:JSON.stringify({status})})
+    .then(()=>loadOwners()).catch(()=>{
+        ownersData.find(o=>o.id===id) && (ownersData.find(o=>o.id===id).status=status);
+        renderOwners(ownersData);
+    });
+}
+
+function loadAllCars() {
+    fetch('/api/cars').then(r=>r.json()).then(d=>{
+        document.getElementById('cars-tbody').innerHTML = (d.cars||[]).map(c=>`<tr><td>${c.model}</td><td>${c.owner}</td><td>${c.year}</td><td>${c.fuel}</td><td>INR ${c.price.toLocaleString('en-IN')}</td><td><span class="badge ${c.condition==='Excellent'?'badge-success':'badge-warning'}">${c.condition}</span></td><td><span class="dot dot-green"></span>Active</td><td><button class="action-btn action-reject">Remove</button></td></tr>`).join('');
+    }).catch(()=>{
+        document.getElementById('cars-tbody').innerHTML='<tr><td>Maruti Swift 2022</td><td>Rajesh Negi</td><td>2022</td><td>Petrol</td><td>INR 800</td><td><span class="badge badge-success">Excellent</span></td><td><span class="dot dot-green"></span>Active</td><td><button class="action-btn action-reject">Remove</button></td></tr><tr><td>Honda City 2021</td><td>Sunita Rawat</td><td>2021</td><td>Petrol</td><td>INR 1,200</td><td><span class="badge badge-success">Good</span></td><td><span class="dot dot-green"></span>Active</td><td><button class="action-btn action-reject">Remove</button></td></tr>';
+    });
+}
+
+function loadAllBookings() {
+    fetch('/api/admin/bookings').then(r=>r.json()).then(d=>{
+        document.getElementById('bookings-tbody').innerHTML=(d.bookings||[]).map(b=>`<tr><td>#${b.id}</td><td>${b.renter}</td><td>${b.car}</td><td>${b.pickup}</td><td>${b.return_date}</td><td>INR ${b.total.toLocaleString('en-IN')}</td><td><span class="dot dot-green"></span>${b.status}</td></tr>`).join('');
+    }).catch(()=>{
+        document.getElementById('bookings-tbody').innerHTML='<tr><td>#B201</td><td>Aman Kumar</td><td>Maruti Swift 2022</td><td>2026-04-25</td><td>2026-04-28</td><td>INR 4,520</td><td><span class="dot dot-green"></span>Confirmed</td></tr><tr><td>#B202</td><td>Priya Sharma</td><td>Honda City 2021</td><td>2026-04-26</td><td>2026-04-29</td><td>INR 5,660</td><td><span class="dot dot-orange"></span>Pending</td></tr>';
+    });
+}
+
+function loadUsers() {
+    fetch('/api/admin/users').then(r=>r.json()).then(d=>{usersData=d.users||[];renderUsers(usersData);}).catch(()=>{
+        usersData=[{name:'Aman Kumar',email:'aman@email.com',role:'Renter',phone:'+91 9876543210',joined:'10 Apr 2026'},{name:'Rajesh Negi',email:'rajesh@email.com',role:'Owner',phone:'+91 9988776655',joined:'5 Apr 2026'}];
+        renderUsers(usersData);
+    });
+}
+function renderUsers(u){document.getElementById('users-tbody').innerHTML=u.map(usr=>`<tr><td>${usr.name}</td><td>${usr.email}</td><td><span class="badge badge-orange">${usr.role}</span></td><td>${usr.phone}</td><td>${usr.joined}</td><td><button class="action-btn action-reject">Suspend</button></td></tr>`).join('');}
+function filterUsers(q){renderUsers(usersData.filter(u=>u.name.toLowerCase().includes(q.toLowerCase())||u.email.toLowerCase().includes(q.toLowerCase())));}
+
+function loadMyCars() {
+    fetch('/api/owner/cars').then(r=>r.json()).then(d=>{
+        document.getElementById('my-cars-tbody').innerHTML=(d.cars||[]).map(c=>`<tr><td>${c.model}</td><td>${c.year}</td><td>INR ${c.price}</td><td><span class="badge badge-success">${c.condition}</span></td><td><span class="dot dot-green"></span>Active</td><td><button class="action-btn action-view">Edit</button> <button class="action-btn action-reject" style="margin-left:4px;">Remove</button></td></tr>`).join('');
+    }).catch(()=>{
+        document.getElementById('my-cars-tbody').innerHTML='<tr><td>Maruti Swift 2022</td><td>2022</td><td>INR 800</td><td><span class="badge badge-success">Excellent</span></td><td><span class="dot dot-green"></span>Active</td><td><button class="action-btn action-view">Edit</button></td></tr>';
+    });
+}
+
+function loadOwnerBookings() {
+    fetch('/api/owner/bookings').then(r=>r.json()).then(d=>{
+        document.getElementById('owner-bookings-tbody').innerHTML=(d.bookings||[]).map(b=>`<tr><td>#${b.id}</td><td>${b.renter}</td><td>${b.car}</td><td>${b.pickup} - ${b.return_date}</td><td>INR ${b.total}</td><td>${b.license}</td><td><button class="action-btn action-verify">Accept</button> <button class="action-btn action-reject" style="margin-left:4px;">Reject</button></td></tr>`).join('');
+    }).catch(()=>{
+        document.getElementById('owner-bookings-tbody').innerHTML='<tr><td>#B201</td><td>Aman Kumar</td><td>Maruti Swift</td><td>Apr 25 - Apr 28</td><td>INR 4,520</td><td>UK05-20180012345</td><td><button class="action-btn action-verify">Accept</button> <button class="action-btn action-reject" style="margin-left:4px;">Reject</button></td></tr>';
+    });
+}
+
+function addCar() {
+    const alertEl=document.getElementById('addcar-alert'), successEl=document.getElementById('addcar-success');
+    alertEl.style.display='none';
+    const payload={model:document.getElementById('car-model').value.trim(),year:document.getElementById('car-year').value,fuel:document.getElementById('car-fuel').value,transmission:document.getElementById('car-trans').value,condition:document.getElementById('car-cond').value,price:document.getElementById('car-price').value,registration:document.getElementById('car-reg').value.trim(),location:document.getElementById('car-location').value.trim(),description:document.getElementById('car-desc').value.trim()};
+    if(!payload.model||!payload.year||!payload.price){alertEl.textContent='Please fill in all required fields.';alertEl.style.display='block';return;}
+    fetch('/api/owner/cars',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}).then(r=>r.json()).then(d=>{if(d.success){successEl.textContent='Car submitted for admin approval!';successEl.style.display='block';}else{alertEl.textContent=d.message;alertEl.style.display='block';}}).catch(()=>{successEl.textContent='Car submitted for admin approval (demo mode)!';successEl.style.display='block';});
+}
+
+loadDashboard();
+</script>
+</body>
+</html>

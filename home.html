@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>WheelsOnHire - Rent a Car in Dehradun</title>
+    <link rel="stylesheet" href="css/style.css"/>
+    <style>
+        .hero {
+            background: var(--bg-primary);
+            padding: 80px 32px 60px;
+            text-align: center;
+            border-bottom: 0.5px solid var(--border-light);
+        }
+
+        .hero-eyebrow {
+            display: inline-block;
+            background: var(--orange-bg);
+            color: var(--orange);
+            border: 0.5px solid var(--orange-dim);
+            border-radius: 20px;
+            padding: 4px 14px;
+            font-size: 12px;
+            font-weight: 500;
+            margin-bottom: 20px;
+            letter-spacing: 0.04em;
+        }
+
+        .hero h1 {
+            font-size: 42px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 16px;
+            line-height: 1.2;
+        }
+
+        .hero h1 span {
+            color: var(--orange);
+        }
+
+        .hero p {
+            font-size: 16px;
+            color: var(--text-secondary);
+            max-width: 520px;
+            margin: 0 auto 32px;
+            line-height: 1.7;
+        }
+
+        .hero-btns {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .stats-bar {
+            background: var(--bg-secondary);
+            border-bottom: 0.5px solid var(--border-light);
+            display: flex;
+        }
+
+        .stat-item {
+            flex: 1;
+            padding: 20px 16px;
+            text-align: center;
+            border-right: 0.5px solid var(--border-light);
+        }
+
+        .stat-item:last-child {
+            border-right: none;
+        }
+
+        .stat-num {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--orange);
+            display: block;
+        }
+
+        .stat-lbl {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .features-section {
+            background: var(--bg-secondary);
+            padding: 48px 32px;
+        }
+
+        .features-section h2 {
+            text-align: center;
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 32px;
+            color: var(--text-primary);
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .feature-card {
+            background: var(--bg-card);
+            border: 0.5px solid var(--border);
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .feature-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--orange-bg);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 12px;
+            font-size: 18px;
+        }
+
+        .feature-card h3 {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+        }
+
+        .feature-card p {
+            font-size: 12px;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .how-section {
+            padding: 48px 32px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .how-section h2 {
+            text-align: center;
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 32px;
+        }
+
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .step {
+            text-align: center;
+        }
+
+        .step-num {
+            width: 40px;
+            height: 40px;
+            background: var(--orange-bg);
+            border: 0.5px solid var(--orange-dim);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 12px;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--orange);
+        }
+
+        .step h4 {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .step p {
+            font-size: 12px;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .cta-section {
+            background: var(--orange-bg);
+            border-top: 0.5px solid var(--orange-dim);
+            border-bottom: 0.5px solid var(--orange-dim);
+            padding: 40px 32px;
+            text-align: center;
+        }
+
+        .cta-section h2 {
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+        }
+
+        .cta-section p {
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 28px; }
+            .features-grid { grid-template-columns: 1fr; }
+            .steps-grid { grid-template-columns: repeat(2, 1fr); }
+            .stats-bar { flex-wrap: wrap; }
+            .stat-item { flex: 0 0 50%; border-bottom: 0.5px solid var(--border-light); }
+        }
+    </style>
+</head>
+<body>
+<div class="page-wrapper">
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <a href="home.html" class="logo">Wheels<span>OnHire</span></a>
+        <ul class="nav-links">
+            <li><a href="home.html">Home</a></li>
+            <li><a href="search.html">Browse Cars</a></li>
+            <li><a href="home.html#how-it-works">How it works</a></li>
+            <li><a href="help.html">Help</a></li>
+        </ul>
+        <div class="nav-right">
+            <a href="login.html" class="btn btn-outline">Login</a>
+            <a href="login.html#signup" class="btn btn-primary">Sign up</a>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero">
+        <span class="hero-eyebrow">Dehradun's trusted car rental platform</span>
+        <h1>Rent a car — <span>fast, safe</span> and affordable</h1>
+        <p>Connect with verified local car owners in Dehradun. Book instantly, pay securely, and drive away with confidence.</p>
+        <div class="hero-btns">
+            <a href="login.html" class="btn btn-primary">Browse Cars</a>
+            <a href="login.html#signup" class="btn btn-outline">List Your Car</a>
+        </div>
+    </section>
+
+    <!-- STATS -->
+    <div class="stats-bar">
+        <div class="stat-item">
+            <span class="stat-num">420+</span>
+            <div class="stat-lbl">Cars listed</div>
+        </div>
+        <div class="stat-item">
+            <span class="stat-num">1,800+</span>
+            <div class="stat-lbl">Trips completed</div>
+        </div>
+        <div class="stat-item">
+            <span class="stat-num">340+</span>
+            <div class="stat-lbl">Verified owners</div>
+        </div>
+        <div class="stat-item">
+            <span class="stat-num">4.8 / 5</span>
+            <div class="stat-lbl">Average rating</div>
+        </div>
+    </div>
+
+    <!-- FEATURES -->
+    <section class="features-section">
+        <h2>Why choose WheelsOnHire</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">&#128275;</div>
+                <h3>Verified owners</h3>
+                <p>Every car owner is verified with a government-issued ID before they can list a vehicle.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">&#127919;</div>
+                <h3>Smart car matching</h3>
+                <p>Dijkstra's shortest-path algorithm finds the nearest available car to your location.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">&#128197;</div>
+                <h3>Smart scheduling</h3>
+                <p>Greedy interval scheduling prevents double bookings and optimises slot allocation.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">&#9733;</div>
+                <h3>Ratings and reviews</h3>
+                <p>Honest reviews from real renters so you always know what you are getting.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">&#128179;</div>
+                <h3>Secure full payment</h3>
+                <p>Pay upfront with a refundable deposit. No hidden charges, no surprises.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">&#128664;</div>
+                <h3>Vehicle detection</h3>
+                <p>Upload a car photo and our system identifies the make and model automatically.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="how-section" id="how-it-works">
+        <h2>How it works</h2>
+        <div class="steps-grid">
+            <div class="step">
+                <div class="step-num">1</div>
+                <h4>Sign up</h4>
+                <p>Create a free account as a renter or register as a car owner.</p>
+            </div>
+            <div class="step">
+                <div class="step-num">2</div>
+                <h4>Search cars</h4>
+                <p>Filter by distance, price, model year and condition to find the perfect car.</p>
+            </div>
+            <div class="step">
+                <div class="step-num">3</div>
+                <h4>Book and pay</h4>
+                <p>Upload your driving license, confirm dates and make full payment securely.</p>
+            </div>
+            <div class="step">
+                <div class="step-num">4</div>
+                <h4>Drive and return</h4>
+                <p>Pick up the car, enjoy your trip and return it at the agreed time.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta-section">
+        <h2>Ready to hit the road?</h2>
+        <p>Join thousands of happy renters in Dehradun. Sign up for free today.</p>
+        <a href="login.html#signup" class="btn btn-primary">Get started - it's free</a>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <span class="footer-text">WheelsOnHire &copy; 2026 - Dehradun, Uttarakhand</span>
+        <div class="footer-links">
+            <a href="help.html">Help</a>
+            <a href="#">Terms of service</a>
+            <a href="#">Privacy policy</a>
+            <a href="#">Contact us</a>
+        </div>
+    </footer>
+
+</div>
+</body>
+</html>

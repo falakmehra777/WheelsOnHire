@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Book a Car - WheelsOnHire</title>
+    <link rel="stylesheet" href="css/style.css"/>
+    <style>
+        .booking-layout { display:grid; grid-template-columns:1fr 400px; gap:24px; padding:24px; max-width:1100px; margin:0 auto; }
+        .section-box { background:var(--bg-card); border:0.5px solid var(--border); border-radius:10px; padding:20px; margin-bottom:16px; }
+        .section-box h3 { font-size:15px; font-weight:600; margin-bottom:16px; color:var(--text-primary); }
+        .upload-zone { border:0.5px dashed var(--border); border-radius:8px; padding:24px; text-align:center; cursor:pointer; background:var(--bg-input); }
+        .upload-zone:hover { border-color:var(--orange); }
+        .upload-zone .icon { font-size:28px; margin-bottom:8px; }
+        .upload-zone p { font-size:13px; color:var(--text-muted); }
+        .summary-row { display:flex; justify-content:space-between; font-size:13px; margin-bottom:10px; }
+        .summary-row.total { font-size:15px; font-weight:700; color:var(--text-primary); padding-top:10px; border-top:0.5px solid var(--border); margin-top:10px; }
+        .summary-row.total span:last-child { color:var(--orange); }
+        .info-note { background:var(--orange-bg); border:0.5px solid var(--orange-dim); border-radius:6px; padding:10px 12px; font-size:12px; color:var(--orange); margin-bottom:14px; }
+        .car-preview { background:var(--bg-primary); border:0.5px solid var(--border-light); border-radius:10px; padding:16px; margin-bottom:16px; display:flex; gap:14px; align-items:center; }
+        .car-icon-lg { width:60px; height:60px; background:var(--orange-bg); border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:28px; flex-shrink:0; }
+    </style>
+</head>
+<body>
+<div class="page-wrapper">
+    <nav class="navbar">
+        <a href="home.html" class="logo">Wheels<span>OnHire</span></a>
+        <ul class="nav-links">
+            <li><a href="search.html">Browse Cars</a></li>
+            <li><a href="help.html">Help</a></li>
+        </ul>
+        <div class="nav-right">
+            <a href="search.html" class="btn btn-ghost btn-sm">Back to search</a>
+        </div>
+    </nav>
+
+    <div class="booking-layout">
+        <!-- LEFT COLUMN -->
+        <div>
+            <div class="section-header">
+                <h1>Complete your booking</h1>
+                <p>Fill in the details below to confirm your car rental</p>
+            </div>
+
+            <!-- CAR PREVIEW -->
+            <div class="car-preview" id="car-preview">
+                <div class="car-icon-lg">&#128664;</div>
+                <div>
+                    <div style="font-size:16px;font-weight:600;" id="preview-name">Loading...</div>
+                    <div style="font-size:13px;color:var(--text-muted);" id="preview-meta"></div>
+                    <div style="font-size:13px;color:var(--orange);margin-top:4px;" id="preview-price"></div>
+                </div>
+            </div>
+
+            <!-- BOOKING DETAILS -->
+            <div class="section-box">
+                <h3>Booking dates</h3>
+                <div class="grid-2" style="gap:14px;">
+                    <div class="form-group">
+                        <label>Pickup date</label>
+                        <input type="date" id="pickup-date" onchange="recalcTotal()"/>
+                    </div>
+                    <div class="form-group">
+                        <label>Return date</label>
+                        <input type="date" id="return-date" onchange="recalcTotal()"/>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Your pickup address (Dehradun)</label>
+                    <input type="text" id="pickup-addr" placeholder="e.g. 12 Rajpur Road, Dehradun"/>
+                </div>
+                <div class="info-note">Greedy scheduling engine verifies this slot is available before confirming. Return slot is auto-locked after booking.</div>
+            </div>
+
+            <!-- DRIVING LICENSE -->
+            <div class="section-box">
+                <h3>Driving license (mandatory)</h3>
+                <p style="font-size:13px;color:var(--text-muted);margin-bottom:14px;">Upload both sides of your valid Indian driving license. Accepted formats: JPG, PNG, PDF.</p>
+                <div class="grid-2" style="gap:12px;">
+                    <div>
+                        <div class="upload-zone" onclick="document.getElementById('lic-front').click()">
+                            <div class="icon">&#128196;</div>
+                            <p>Front side</p>
+                            <p id="lic-front-name" style="color:var(--orange);margin-top:6px;font-size:12px;"></p>
+                        </div>
+                        <input type="file" id="lic-front" accept="image/*,.pdf" style="display:none;" onchange="document.getElementById('lic-front-name').textContent=this.files[0]?.name||''"/>
+                    </div>
+                    <div>
+                        <div class="upload-zone" onclick="document.getElementById('lic-back').click()">
+                            <div class="icon">&#128196;</div>
+                            <p>Back side</p>
+                            <p id="lic-back-name" style="color:var(--orange);margin-top:6px;font-size:12px;"></p>
+                        </div>
+                        <input type="file" id="lic-back" accept="image/*,.pdf" style="display:none;" onchange="document.getElementById('lic-back-name').textContent=this.files[0]?.name||''"/>
+                    </div>
+                </div>
+                <div class="form-group" style="margin-top:14px;">
+                    <label>License number</label>
+                    <input type="text" id="lic-num" placeholder="e.g. UK05 20180012345"/>
+                </div>
+            </div>
+
+            <!-- RENTER DETAILS -->
+            <div class="section-box">
+                <h3>Your details</h3>
+                <div class="grid-2" style="gap:12px;">
+                    <div class="form-group"><label>Full name</label><input type="text" id="renter-name" placeholder="Aman Kumar"/></div>
+                    <div class="form-group"><label>Phone number</label><input type="text" id="renter-phone" placeholder="+91 98765 43210"/></div>
+                </div>
+                <div class="form-group"><label>Email address</label><input type="email" id="renter-email" placeholder="you@email.com"/></div>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN: PAYMENT SUMMARY -->
+        <div>
+            <div class="section-box" style="position:sticky;top:80px;">
+                <h3>Payment summary</h3>
+                <div class="summary-row"><span style="color:var(--text-muted);">Car</span><span id="sum-car">-</span></div>
+                <div class="summary-row"><span style="color:var(--text-muted);">Duration</span><span id="sum-days">-</span></div>
+                <div class="summary-row"><span style="color:var(--text-muted);">Rental cost</span><span id="sum-rental">-</span></div>
+                <div class="summary-row"><span style="color:var(--text-muted);">Service fee (5%)</span><span id="sum-fee">-</span></div>
+                <div class="summary-row"><span style="color:var(--text-muted);">Refundable deposit</span><span id="sum-deposit">INR 2,000</span></div>
+                <div class="summary-row total"><span>Total (full payment)</span><span id="sum-total">-</span></div>
+
+                <div style="font-size:12px;color:var(--text-muted);margin:14px 0;line-height:1.6;">
+                    Full payment is required upfront. The INR 2,000 deposit is refunded within 48 hours after vehicle return and owner inspection.
+                </div>
+
+                <div id="booking-alert" class="alert alert-danger" style="display:none;"></div>
+                <div id="booking-success" class="alert alert-success" style="display:none;"></div>
+
+                <button class="btn btn-primary" style="width:100%;font-size:15px;padding:12px;" onclick="confirmBooking()">
+                    Confirm and pay <span id="pay-btn-total"></span>
+                </button>
+
+                <div class="info-note" style="margin-top:12px;">
+                    Secure payment. No hidden charges. Cancel 24h before pickup for a partial refund.
+                </div>
+
+                <div style="margin-top:14px;">
+                    <div style="font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:8px;">Return management</div>
+                    <div style="font-size:12px;color:var(--text-muted);line-height:1.6;">After booking, your return slot is automatically locked. The owner is notified of your scheduled return time. Late returns incur INR 200/hour penalty.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <span class="footer-text">WheelsOnHire &copy; 2026</span>
+        <div class="footer-links"><a href="help.html">Help</a><a href="#">Terms</a></div>
+    </footer>
+</div>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+const carId  = params.get('id') || 1;
+let carData  = {};
+
+// Set minimum date to today
+const today = new Date().toISOString().split('T')[0];
+document.getElementById('pickup-date').min = today;
+document.getElementById('return-date').min = today;
+
+// Load car details
+fetch('/api/cars/' + carId)
+    .then(r => r.json())
+    .then(data => { carData = data.car; loadCarPreview(); })
+    .catch(() => {
+        const demo = [
+            { id:1, model:'Maruti Swift 2022', fuel:'Petrol', transmission:'Manual', price:800,  distance:1.2, owner:'Rajesh Negi', deposit:2000 },
+            { id:2, model:'Honda City 2021',   fuel:'Petrol', transmission:'Automatic', price:1200, distance:2.4, owner:'Sunita Rawat', deposit:2000 },
+        ];
+        carData = demo.find(c => c.id == carId) || demo[0];
+        loadCarPreview();
+    });
+
+function loadCarPreview() {
+    document.getElementById('preview-name').textContent = carData.model;
+    document.getElementById('preview-meta').textContent = `${carData.fuel} - ${carData.transmission} | Owner: ${carData.owner} (${carData.distance} km away)`;
+    document.getElementById('preview-price').textContent = `INR ${carData.price.toLocaleString('en-IN')} / day`;
+    document.getElementById('sum-car').textContent = carData.model;
+    document.getElementById('sum-deposit').textContent = 'INR ' + (carData.deposit || 2000).toLocaleString('en-IN');
+}
+
+function recalcTotal() {
+    const p = document.getElementById('pickup-date').value;
+    const r = document.getElementById('return-date').value;
+    if (!p || !r || !carData.price) return;
+    const days = Math.max(1, Math.round((new Date(r) - new Date(p)) / 86400000));
+    const rental  = days * carData.price;
+    const fee     = Math.round(rental * 0.05);
+    const deposit = carData.deposit || 2000;
+    const total   = rental + fee + deposit;
+    document.getElementById('sum-days').textContent    = days + ' day' + (days > 1 ? 's' : '');
+    document.getElementById('sum-rental').textContent  = 'INR ' + rental.toLocaleString('en-IN');
+    document.getElementById('sum-fee').textContent     = 'INR ' + fee.toLocaleString('en-IN');
+    document.getElementById('sum-total').textContent   = 'INR ' + total.toLocaleString('en-IN');
+    document.getElementById('pay-btn-total').textContent = '- INR ' + total.toLocaleString('en-IN');
+}
+
+function confirmBooking() {
+    const alertEl   = document.getElementById('booking-alert');
+    const successEl = document.getElementById('booking-success');
+    alertEl.style.display = 'none';
+
+    const pickup = document.getElementById('pickup-date').value;
+    const ret    = document.getElementById('return-date').value;
+    const addr   = document.getElementById('pickup-addr').value.trim();
+    const licNum = document.getElementById('lic-num').value.trim();
+    const name   = document.getElementById('renter-name').value.trim();
+    const phone  = document.getElementById('renter-phone').value.trim();
+    const email  = document.getElementById('renter-email').value.trim();
+
+    if (!pickup || !ret)   { alertEl.textContent = 'Please select pickup and return dates.'; alertEl.style.display='block'; return; }
+    if (new Date(ret) <= new Date(pickup)) { alertEl.textContent = 'Return date must be after pickup date.'; alertEl.style.display='block'; return; }
+    if (!licNum)  { alertEl.textContent = 'Please enter your driving license number.'; alertEl.style.display='block'; return; }
+    if (!name || !phone || !email) { alertEl.textContent = 'Please fill in all your details.'; alertEl.style.display='block'; return; }
+    if (!addr)    { alertEl.textContent = 'Please enter your pickup address.'; alertEl.style.display='block'; return; }
+
+    const payload = { car_id:carId, pickup_date:pickup, return_date:ret, pickup_address:addr, license_number:licNum, renter_name:name, renter_phone:phone, renter_email:email };
+
+    fetch('/api/bookings', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                successEl.textContent = 'Booking confirmed! Booking ID: ' + data.booking_id + '. The owner has been notified.';
+                successEl.style.display = 'block';
+                setTimeout(() => window.location.href = 'review.html?booking=' + data.booking_id, 2000);
+            } else {
+                alertEl.textContent = data.message || 'Booking failed. Please try again.';
+                alertEl.style.display = 'block';
+            }
+        })
+        .catch(() => {
+            successEl.textContent = 'Booking confirmed (demo mode)! Redirecting to reviews...';
+            successEl.style.display = 'block';
+            setTimeout(() => window.location.href = 'review.html', 2000);
+        });
+}
+</script>
+</body>
+</html>
